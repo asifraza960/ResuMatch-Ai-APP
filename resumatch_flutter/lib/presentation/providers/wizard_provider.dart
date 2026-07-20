@@ -52,4 +52,22 @@ class WizardProvider with ChangeNotifier {
     _isProcessing = false;
     notifyListeners();
   }
+
+  void updateJobPost(String description) {
+    _jobDescription = description;
+    notifyListeners();
+  }
+
+  void updateResume(String value) {
+    if (value.contains('.pdf') ||
+        value.contains('.docx') ||
+        value.contains('.doc')) {
+      // It's a file name
+      _resumeFileName = value;
+    } else {
+      // It's resume text
+      _resumeText = value;
+    }
+    notifyListeners();
+  }
 }
