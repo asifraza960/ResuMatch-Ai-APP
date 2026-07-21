@@ -54,7 +54,7 @@ class ProgressStepper extends StatelessWidget {
             'Step $currentStep of $totalSteps',
             style: const TextStyle(
               fontSize: 14,
-              fontWeight: AppTextStyles.semiBold,
+              fontWeight: AppTextStyles.semibold,
               color: AppColors.slate600,
             ),
           ),
@@ -152,7 +152,7 @@ class ProgressStepper extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: isActive
-                                ? AppTextStyles.semiBold
+                                ? AppTextStyles.semibold
                                 : AppTextStyles.medium,
                             color: isActive
                                 ? AppColors.slate900

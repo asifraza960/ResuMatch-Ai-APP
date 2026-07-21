@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
@@ -15,6 +16,9 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveHelper.isMobile(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    print(
+        'Dashboard: isMobile=$isMobile, screenWidth=$screenWidth'); // Debug log
 
     return Scaffold(
       appBar: AppBar(
@@ -95,7 +99,7 @@ class DashboardScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.spacing4),
                         ElevatedButton.icon(
-                          onPressed: () {},
+                          onPressed: () => context.go('/step-job-post'),
                           icon: const Icon(Icons.add),
                           label: const Text('+ New Optimization'),
                           style: ElevatedButton.styleFrom(
@@ -115,7 +119,8 @@ class DashboardScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Recent Optimizations', style: AppTextStyles.heading4),
+                  const Text('Recent Optimizations',
+                      style: AppTextStyles.heading4),
                   TextButton(onPressed: () {}, child: const Text('View All')),
                 ],
               ),
@@ -203,7 +208,7 @@ class DashboardScreen extends StatelessWidget {
                                         style: AppTextStyles.caption),
                                   ],
                                 ),
-                                Icon(Icons.chevron_right,
+                                const Icon(Icons.chevron_right,
                                     color: AppColors.slate400),
                               ],
                             ),
@@ -257,9 +262,37 @@ class DashboardScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: isMobile
+      bottomNavigationBar: (isMobile ||
+              MediaQuery.of(context).size.width < 1024)
           ? BottomNavigationBar(
               currentIndex: 0,
+              type: BottomNavigationBarType.fixed,
+              selectedItemColor: AppColors.primaryBlue,
+              unselectedItemColor: AppColors.slate400,
+              onTap: (index) {
+                print('========================================');
+                print('Bottom nav tapped on Dashboard: index=$index');
+                print('Screen width: ${MediaQuery.of(context).size.width}');
+                print('========================================');
+                switch (index) {
+                  case 0:
+                    print('Case 0: Already on Dashboard');
+                    // Already on Dashboard
+                    break;
+                  case 1:
+                    print(
+                        'Case 1: Navigating to History via context.go("/history")');
+                    context.go('/history');
+                    print('After context.go("/history")');
+                    break;
+                  case 2:
+                    print(
+                        'Case 2: Navigating to Profile via context.go("/profile")');
+                    context.go('/profile');
+                    print('After context.go("/profile")');
+                    break;
+                }
+              },
               items: const [
                 BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
                 BottomNavigationBarItem(

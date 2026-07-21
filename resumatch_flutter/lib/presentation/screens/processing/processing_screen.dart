@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
@@ -55,16 +56,25 @@ class _ProcessingScreenState extends State<ProcessingScreen>
 
     // Countdown and progress
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() {
-          _countdown--;
-          _progress = 0.15 + (0.83 * (13 - _countdown) / 13);
+      print('⏰ Timer tick: countdown=$_countdown, mounted=$mounted');
 
-          if (_countdown <= 0) {
-            timer.cancel();
-            _navigateToResults();
-          }
-        });
+      if (!mounted) {
+        print('⏰ Not mounted, canceling timer');
+        timer.cancel();
+        return;
+      }
+
+      setState(() {
+        _countdown--;
+        _progress = 0.15 + (0.83 * (13 - _countdown) / 13);
+        print('⏰ Updated: countdown=$_countdown, progress=$_progress');
+      });
+
+      if (_countdown <= 0) {
+        print('⏰ Countdown finished! Canceling timers and navigating...');
+        timer.cancel();
+        _statusTimer?.cancel();
+        _navigateToResults();
       }
     });
 
@@ -97,9 +107,13 @@ class _ProcessingScreenState extends State<ProcessingScreen>
   }
 
   void _navigateToResults() {
+    print('🔥 _navigateToResults called!');
+
     // Create mock analysis result
-    final mockResult = AnalysisResult(
+    const mockResult = AnalysisResult(
+      atsScore: 85,
       matchScore: 87,
+      resumeQualityScore: 86,
       feedback:
           'Your resume shows strong alignment with the job requirements. Consider emphasizing your leadership experience.',
       keySkillsAdded: [
@@ -109,15 +123,26 @@ class _ProcessingScreenState extends State<ProcessingScreen>
         'Agile',
         'Cloud Architecture'
       ],
-      optimizedBullets: [],
+      missingKeywords: ['Docker', 'Kubernetes'],
+      missingSkills: ['DevOps'],
+      weakSections: [],
+      grammarImprovements: [],
+      optimizedBulletPoints: [],
+      proTip: 'Adding "Collaborative Leadership" could boost your match by 5%.',
     );
+
+    print('🔥 Mock result created');
 
     // Save to provider
     final provider = context.read<OptimizationProvider>();
     provider.setCurrentAnalysis(mockResult);
 
+    print('🔥 Provider updated, about to navigate');
+
     // Navigate to Analysis Complete screen
-    Navigator.pushReplacementNamed(context, '/analysis-complete');
+    context.pushReplacement('/analysis-complete');
+
+    print('🔥 Navigation called');
   }
 
   @override
@@ -129,7 +154,11 @@ class _ProcessingScreenState extends State<ProcessingScreen>
         onBackPressed: () {
           _countdownTimer?.cancel();
           _statusTimer?.cancel();
-          Navigator.pop(context);
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/dashboard');
+          }
         },
       ),
       body: Center(
@@ -171,7 +200,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
 
               // Countdown
               Text(
-                '$_countdown seconds',
+                '${_countdown > 0 ? _countdown : 0} seconds',
                 style: AppTextStyles.heading3
                     .copyWith(color: AppColors.primaryBlue),
               ),
@@ -185,7 +214,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                   _statusMessages[_currentStatusIndex],
                   key: ValueKey<int>(_currentStatusIndex),
                   style: AppTextStyles.bodyLarge
-                      .copyWith(fontWeight: AppTextStyles.semiBold),
+                      .copyWith(fontWeight: AppTextStyles.semibold),
                   textAlign: TextAlign.center,
                 ),
               ),

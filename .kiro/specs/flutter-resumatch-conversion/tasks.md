@@ -8,8 +8,8 @@
 - [x] M1.5: Create AppTheme with ThemeData
 
 ## Milestone 2: Data Models & Services ⬜
-- [ ] M2.1: Create OptimizedBullet model with JSON serialization
-- [ ] M2.2: Create AnalysisResult model with JSON serialization
+- [x] M2.1: Create OptimizedBullet model with JSON serialization
+- [x] M2.2: Create AnalysisResult model with JSON serialization
 - [ ] M2.3: Create OptimizationItem model with JSON serialization
 - [ ] M2.4: Create StorageService with SharedPreferences
 - [ ] M2.5: Create ApiService with http client

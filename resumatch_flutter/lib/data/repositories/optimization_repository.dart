@@ -51,7 +51,9 @@ class OptimizationRepository {
         jobDescription: 'Senior Product Manager for Google Cloud',
         resumeText: 'Alex Chen resume',
         result: AnalysisResult(
+          atsScore: 90,
           matchScore: 92,
+          resumeQualityScore: 91,
           feedback:
               'Exceptional alignment! Your technical background matches Google Cloud\'s product manager requirements perfectly.',
           keySkillsAdded: [
@@ -59,6 +61,10 @@ class OptimizationRepository {
             'Product Roadmap',
             'Stakeholder Alignment'
           ],
+          missingKeywords: ['Cloud Architecture', 'Kubernetes'],
+          missingSkills: ['GCP Certification'],
+          weakSections: [],
+          grammarImprovements: [],
           optimizedBulletPoints: [
             OptimizedBullet(
               role: 'Senior Product Manager',
@@ -83,10 +89,16 @@ class OptimizationRepository {
         jobDescription: 'Software Engineer at Stripe',
         resumeText: 'Alex Chen resume',
         result: AnalysisResult(
+          atsScore: 86,
           matchScore: 88,
+          resumeQualityScore: 87,
           feedback:
               'Your engineering background matches Stripe\'s high technical bar.',
           keySkillsAdded: ['Billing APIs', 'Microservices', 'Scalability'],
+          missingKeywords: ['Payment Processing', 'Fraud Detection'],
+          missingSkills: ['Stripe API'],
+          weakSections: [],
+          grammarImprovements: [],
           optimizedBulletPoints: [
             OptimizedBullet(
               role: 'Senior Product Manager',
@@ -111,10 +123,16 @@ class OptimizationRepository {
         jobDescription: 'UX Designer at Airbnb',
         resumeText: 'Alex Chen resume',
         result: AnalysisResult(
+          atsScore: 83,
           matchScore: 85,
+          resumeQualityScore: 84,
           feedback:
               'Highly creative profile. We suggest adding more user testing details.',
           keySkillsAdded: ['Prototyping', 'User Experience', 'User Testing'],
+          missingKeywords: ['Figma', 'Sketch', 'Design System'],
+          missingSkills: ['Interaction Design'],
+          weakSections: [],
+          grammarImprovements: [],
           optimizedBulletPoints: [
             OptimizedBullet(
               role: 'Senior Product Manager',

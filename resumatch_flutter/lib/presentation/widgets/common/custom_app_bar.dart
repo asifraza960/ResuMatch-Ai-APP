@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 
 /// Custom AppBar widget with ResuMatch branding
@@ -37,7 +37,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           (showBackButton
               ? IconButton(
                   icon: const Icon(Icons.arrow_back),
-                  onPressed: onBackPressed ?? () => Navigator.of(context).pop(),
+                  onPressed: onBackPressed ??
+                      () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/dashboard');
+                        }
+                      },
                 )
               : null),
       title: title != null

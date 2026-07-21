@@ -42,4 +42,24 @@ class OptimizedBullet {
       highlightedPhrase: highlightedPhrase ?? this.highlightedPhrase,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is OptimizedBullet &&
+        other.role == role &&
+        other.original == original &&
+        other.optimized == optimized &&
+        other.highlightedPhrase == highlightedPhrase;
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+      role,
+      original,
+      optimized,
+      highlightedPhrase,
+    );
+  }
 }

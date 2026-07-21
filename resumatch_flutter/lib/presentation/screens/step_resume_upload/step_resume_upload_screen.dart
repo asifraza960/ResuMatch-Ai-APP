@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
@@ -70,7 +71,7 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
     );
 
     // Navigate to Processing screen
-    Navigator.pushNamed(context, '/processing');
+    context.push('/processing');
   }
 
   @override
@@ -79,7 +80,7 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
       appBar: CustomAppBar(
         title: 'New Optimization',
         showBackButton: true,
-        onBackPressed: () => Navigator.pop(context),
+        onBackPressed: () => context.pop(),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.spacing6),
@@ -163,10 +164,10 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
               ],
 
               // Feature Badges
-              Wrap(
+              const Wrap(
                 spacing: AppSpacing.spacing2,
                 runSpacing: AppSpacing.spacing2,
-                children: const [
+                children: [
                   BadgeChip(
                     label: 'PDF, DOCX supported',
                     color: AppColors.blue100,
@@ -175,12 +176,12 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
                   BadgeChip(
                     label: 'Secure & Private',
                     color: AppColors.emerald100,
-                    textColor: AppColors.emerald800,
+                    textColor: AppColors.emerald100,
                   ),
                   BadgeChip(
                     label: 'Instant Analysis',
-                    color: AppColors.amber100,
-                    textColor: AppColors.amber800,
+                    color: AppColors.amber600,
+                    textColor: AppColors.amber600,
                   ),
                 ],
               ),

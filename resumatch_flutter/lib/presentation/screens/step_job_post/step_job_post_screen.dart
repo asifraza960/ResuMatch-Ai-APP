@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
@@ -61,7 +62,7 @@ class _StepJobPostScreenState extends State<StepJobPostScreen>
     );
 
     // Navigate to Step 2 - Resume Upload
-    Navigator.pushNamed(context, '/step-resume-upload');
+    context.push('/step-resume-upload');
   }
 
   @override
@@ -70,7 +71,13 @@ class _StepJobPostScreenState extends State<StepJobPostScreen>
       appBar: CustomAppBar(
         title: 'New Optimization',
         showBackButton: true,
-        onBackPressed: () => Navigator.pop(context),
+        onBackPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/dashboard');
+          }
+        },
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.spacing6),
