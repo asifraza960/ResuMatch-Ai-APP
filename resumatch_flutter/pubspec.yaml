@@ -27,6 +27,10 @@ dependencies:
   # File Handling
   file_picker: ^8.1.4
   path_provider: ^2.1.2
+  pdf: ^3.11.1
+  printing: ^5.13.2
+  open_file: ^3.5.7
+  archive: ^3.4.10
 
   # UI Components
   flutter_svg: ^2.0.9
@@ -35,6 +39,12 @@ dependencies:
   # Utilities
   intl: ^0.18.1
   google_fonts: ^6.1.0
+  permission_handler: ^11.3.1
+  
+  # Animations
+  flutter_animate: ^4.5.0
+  animations: ^2.0.11
+  lottie: ^3.1.2
 
 dev_dependencies:
   flutter_test:

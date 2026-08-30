@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "lint": "echo \"No lint script configured. Use 'npm run dev' to start.\" && exit 0",
+    "lint:fix": "echo \"No lint script configured.\" && exit 0",
+    "test": "node --test test/server.test.js"
   },
   "keywords": ["resume", "ats", "gemini", "ai"],
   "author": "",
@@ -19,5 +22,8 @@
     "helmet": "^7.1.0",
     "cors": "^2.8.5",
     "joi": "^17.11.0"
+  },
+  "devDependencies": {
+    "supertest": "^6.3.3"
   }
 }

@@ -23,7 +23,7 @@ export const apiLimiter = rateLimit({
       error: {
         message: 'Too many requests, please try again later',
         code: 'RATE_LIMIT_EXCEEDED',
-        retryAfter: Math.ceil(req.rateLimit.resetTime.getTime() - Date.now()) / 1000,
+        retryAfter: Math.ceil((req.rateLimit.resetTime.getTime() - Date.now()) / 1000),
       },
       timestamp: new Date().toISOString(),
     });

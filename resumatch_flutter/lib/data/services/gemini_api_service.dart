@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../../core/config/api_config.dart';
 import '../../core/errors/api_exception.dart';
 import '../models/analysis_result.dart';
@@ -6,9 +7,9 @@ import '../models/analysis_result.dart';
 class GeminiApiService {
   late final Dio _dio;
 
-  GeminiApiService() {
+  GeminiApiService({String? baseUrl}) {
     _dio = Dio(BaseOptions(
-      baseUrl: ApiConfig.baseUrl,
+      baseUrl: baseUrl ?? ApiConfig.baseUrl,
       connectTimeout: ApiConfig.connectTimeout,
       receiveTimeout: ApiConfig.receiveTimeout,
       sendTimeout: ApiConfig.sendTimeout,
@@ -18,13 +19,13 @@ class GeminiApiService {
       },
     ));
 
-    // Add interceptors for logging and error handling
-    _dio.interceptors.add(LogInterceptor(
-      requestBody: true,
-      responseBody: true,
-      error: true,
-      logPrint: (obj) => print('[Dio] $obj'),
-    ));
+    if (kDebugMode) {
+      _dio.interceptors.add(LogInterceptor(
+        requestBody: true,
+        responseBody: true,
+        error: true,
+      ));
+    }
   }
 
   /// Analyze resume with Gemini AI

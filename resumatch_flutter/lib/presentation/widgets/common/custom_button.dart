@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../animations/scale_tap_animation.dart';
 
 enum ButtonVariant { primary, secondary, outlined, text }
 
@@ -14,6 +15,7 @@ class CustomButton extends StatelessWidget {
   final ButtonSize size;
   final Widget? icon;
   final bool isFullWidth;
+  final bool enableAnimation;
 
   const CustomButton({
     super.key,
@@ -23,6 +25,7 @@ class CustomButton extends StatelessWidget {
     this.size = ButtonSize.medium,
     this.icon,
     this.isFullWidth = false,
+    this.enableAnimation = true,
   });
 
   @override
@@ -95,6 +98,14 @@ class CustomButton extends StatelessWidget {
           child: content,
         );
         break;
+    }
+
+    // Wrap with scale animation if enabled and button is active
+    if (enableAnimation && onPressed != null) {
+      return ScaleTapAnimation(
+        onTap: onPressed,
+        child: AbsorbPointer(child: button),
+      );
     }
 
     return button;

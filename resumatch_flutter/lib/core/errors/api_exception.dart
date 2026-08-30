@@ -14,8 +14,8 @@ class ApiException implements Exception {
   factory ApiException.fromResponse(Map<String, dynamic> response) {
     final error = response['error'] as Map<String, dynamic>?;
     return ApiException(
-      message: error?['message'] as String? ?? 'Unknown error occurred',
-      code: error?['code'] as String? ?? 'UNKNOWN_ERROR',
+      message: (error?['message'] as String?) ?? response['message'] as String? ?? 'Unknown error occurred',
+      code: (error?['code'] as String?) ?? response['code'] as String? ?? 'UNKNOWN_ERROR',
       statusCode: response['statusCode'] as int?,
       details: error?['details'],
     );

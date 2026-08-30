@@ -267,7 +267,7 @@ class _StepJobPostScreenState extends State<StepJobPostScreen>
         ),
         const SizedBox(height: AppSpacing.spacing4),
         CustomCard(
-          color: AppColors.blue50.withOpacity(0.3),
+          color: AppColors.blue50.withValues(alpha: 0.3),
           child: Row(
             children: [
               const Icon(Icons.info_outline,

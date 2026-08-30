@@ -1,16 +1,22 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/constants/app_animations.dart';
 import '../../../core/utils/responsive_helper.dart';
+import '../../../data/services/pdf_service.dart';
 import '../../providers/optimization_provider.dart';
+import '../../providers/wizard_provider.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../../widgets/common/custom_button.dart';
 import '../../widgets/common/custom_card.dart';
 import '../../widgets/common/badge_chip.dart';
+import '../../widgets/animations/animated_counter.dart';
+import '../../widgets/animations/animated_circular_progress.dart';
+import '../../widgets/animations/staggered_list_animation.dart';
 
 class AnalysisCompleteScreen extends StatefulWidget {
   const AnalysisCompleteScreen({super.key});
@@ -22,28 +28,27 @@ class AnalysisCompleteScreen extends StatefulWidget {
 class _AnalysisCompleteScreenState extends State<AnalysisCompleteScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _scoreAnimationController;
-  late Animation<double> _scoreAnimation;
   int _selectedTab = 0;
   double _zoomLevel = 1.0;
+  final PdfService _pdfService = PdfService();
+  bool _isDownloading = false;
+  bool _animationsStarted = false;
 
   @override
   void initState() {
     super.initState();
     _scoreAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
+      duration: AppAnimations.extraLongDuration,
       vsync: this,
     );
 
-    final analysis = context.read<OptimizationProvider>().currentAnalysis;
-    final targetScore = (analysis?.matchScore ?? 87).toDouble();
-
-    _scoreAnimation =
-        Tween<double>(begin: 0, end: targetScore / 100).animate(CurvedAnimation(
-      parent: _scoreAnimationController,
-      curve: Curves.easeOut,
-    ));
-
-    _scoreAnimationController.forward();
+    // Delay animation start slightly for better entrance effect
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        setState(() => _animationsStarted = true);
+        _scoreAnimationController.forward();
+      }
+    });
   }
 
   @override
@@ -120,49 +125,68 @@ class _AnalysisCompleteScreenState extends State<AnalysisCompleteScreen>
       child: Column(
         children: [
           const SizedBox(height: AppSpacing.spacing4),
-          AnimatedBuilder(
-            animation: _scoreAnimation,
-            builder: (context, child) {
-              return SizedBox(
-                width: 200,
-                height: 200,
-                child: CustomPaint(
-                  painter: _ScoreGaugePainter(
-                    progress: _scoreAnimation.value,
-                    score: analysis.matchScore,
-                    trackColor: AppColors.slate100,
-                    progressColor: AppColors.emerald500,
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${(_scoreAnimation.value * analysis.matchScore).toInt()}%',
-                          style: AppTextStyles.heading1.copyWith(
-                            fontSize: 48,
-                            color: AppColors.emerald600,
-                          ),
-                        ),
-                        Text(
-                          'Match Score',
-                          style: AppTextStyles.bodyMedium
-                              .copyWith(color: AppColors.slate500),
-                        ),
-                      ],
+
+          // Animated Circular Progress with Counter
+          Animate(
+            effects: const [
+              FadeEffect(
+                delay: Duration(milliseconds: 100),
+                duration: AppAnimations.mediumDuration,
+              ),
+              ScaleEffect(
+                begin: Offset(0.8, 0.8),
+                end: Offset(1.0, 1.0),
+                delay: Duration(milliseconds: 100),
+                duration: AppAnimations.longDuration,
+                curve: AppAnimations.emphasizedCurve,
+              ),
+            ],
+          child: AnimatedCircularProgress(
+            value: analysis.matchScore / 100,
+            size: 220,
+            strokeWidth: 16,
+            duration: AppAnimations.extraLongDuration,
+            animate: _animationsStarted,
+            child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedCounter(
+                    value: analysis.matchScore,
+                    suffix: '%',
+                    duration: AppAnimations.extraLongDuration,
+                    style: AppTextStyles.heading1.copyWith(
+                      fontSize: 52,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-              );
-            },
+                  const SizedBox(height: 8),
+                  Text(
+                    'Match Score',
+                    style: AppTextStyles.bodyLarge.copyWith(
+                      color: AppColors.slate600,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.spacing4),
+
+          const SizedBox(height: AppSpacing.spacing6),
+
+          // Feedback Text
           Text(
             analysis.feedback,
             style: AppTextStyles.bodyMedium,
             textAlign: TextAlign.center,
-          ),
+          )
+              .animate(delay: 400.ms)
+              .fadeIn(duration: AppAnimations.mediumDuration)
+              .slideY(begin: 0.2, end: 0),
+
           const SizedBox(height: AppSpacing.spacing6),
+
+          // Key Skills Added Section
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
@@ -170,14 +194,28 @@ class _AnalysisCompleteScreenState extends State<AnalysisCompleteScreen>
               style: AppTextStyles.bodyLarge
                   .copyWith(fontWeight: AppTextStyles.bold),
             ),
-          ),
+          )
+              .animate(delay: 600.ms)
+              .fadeIn(duration: AppAnimations.shortDuration)
+              .slideX(begin: -0.1, end: 0),
+
           const SizedBox(height: AppSpacing.spacing3),
+
+          // Staggered Chip Animations
           Wrap(
             spacing: AppSpacing.spacing2,
             runSpacing: AppSpacing.spacing2,
-            children: analysis.keySkillsAdded
-                .map((skill) => BadgeChip.primary(label: skill))
-                .toList(),
+            children: List.generate(
+              analysis.keySkillsAdded.length,
+              (index) => StaggeredListAnimation(
+                index: index,
+                axis: Axis.horizontal,
+                delay: Duration(milliseconds: 700 + (index * 60)),
+                child: BadgeChip.primary(
+                  label: analysis.keySkillsAdded[index],
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -190,21 +228,40 @@ class _AnalysisCompleteScreenState extends State<AnalysisCompleteScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CustomButton(
-            onPressed: () {},
-            text: 'Download ATS PDF',
-            icon: const Icon(Icons.download),
+            onPressed: _isDownloading ? null : () => _downloadATSPdf(analysis),
+            text: _isDownloading ? 'Downloading...' : 'Download ATS PDF',
+            icon: _isDownloading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.download),
             size: ButtonSize.large,
             isFullWidth: true,
-          ),
+          )
+              .animate(delay: 800.ms)
+              .fadeIn(duration: AppAnimations.mediumDuration)
+              .slideY(begin: 0.2, end: 0),
           const SizedBox(height: AppSpacing.spacing3),
           CustomButton(
-            onPressed: () {},
-            text: 'Download Styled PDF',
-            icon: const Icon(Icons.description),
+            onPressed:
+                _isDownloading ? null : () => _downloadOriginalPdf(analysis),
+            text: _isDownloading ? 'Downloading...' : 'Download Original PDF',
+            icon: _isDownloading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.description),
             variant: ButtonVariant.outlined,
             size: ButtonSize.large,
             isFullWidth: true,
-          ),
+          )
+              .animate(delay: 950.ms)
+              .fadeIn(duration: AppAnimations.mediumDuration)
+              .slideY(begin: 0.2, end: 0),
           const SizedBox(height: AppSpacing.spacing4),
           Center(
             child: TextButton.icon(
@@ -214,10 +271,95 @@ class _AnalysisCompleteScreenState extends State<AnalysisCompleteScreen>
               icon: const Icon(Icons.edit, size: 20),
               label: const Text('Edit Manually'),
             ),
-          ),
+          )
+              .animate(delay: 1100.ms)
+              .fadeIn(duration: AppAnimations.shortDuration),
         ],
       ),
     );
+  }
+
+  Future<void> _downloadATSPdf(analysis) async {
+    setState(() => _isDownloading = true);
+
+    try {
+      final wizardProvider = context.read<WizardProvider>();
+      final resumeText = wizardProvider.resumeText;
+
+      // Generate ATS PDF
+      final pdfFile = await _pdfService.generateATSResumePdf(
+        resumeText: resumeText,
+        analysis: analysis,
+      );
+
+      // Download and open
+      await _pdfService.downloadAndOpenPdf(pdfFile);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✅ ATS Resume downloaded successfully!'),
+            backgroundColor: AppColors.emerald600,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('❌ Error: $e'),
+            backgroundColor: AppColors.red600,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isDownloading = false);
+      }
+    }
+  }
+
+  Future<void> _downloadOriginalPdf(analysis) async {
+    setState(() => _isDownloading = true);
+
+    try {
+      final wizardProvider = context.read<WizardProvider>();
+      final resumeText = wizardProvider.resumeText;
+
+      // Generate Original PDF
+      final pdfFile = await _pdfService.generateOriginalResumePdf(
+        resumeText: resumeText,
+      );
+
+      // Download and open
+      await _pdfService.downloadAndOpenPdf(pdfFile);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✅ Original Resume downloaded successfully!'),
+            backgroundColor: AppColors.emerald600,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('❌ Error: $e'),
+            backgroundColor: AppColors.red600,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isDownloading = false);
+      }
+    }
   }
 
   Widget _buildPreviewCard() {
@@ -385,53 +527,5 @@ class _AnalysisCompleteScreenState extends State<AnalysisCompleteScreen>
         ],
       ),
     );
-  }
-}
-
-class _ScoreGaugePainter extends CustomPainter {
-  final double progress;
-  final int score;
-  final Color trackColor;
-  final Color progressColor;
-
-  _ScoreGaugePainter({
-    required this.progress,
-    required this.score,
-    required this.trackColor,
-    required this.progressColor,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 15;
-
-    final trackPaint = Paint()
-      ..color = trackColor
-      ..strokeWidth = 15
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawCircle(center, radius, trackPaint);
-
-    final progressPaint = Paint()
-      ..color = progressColor
-      ..strokeWidth = 15
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final sweepAngle = progress * 2 * pi;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -pi / 2,
-      sweepAngle,
-      false,
-      progressPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ScoreGaugePainter oldDelegate) {
-    return oldDelegate.progress != progress;
   }
 }

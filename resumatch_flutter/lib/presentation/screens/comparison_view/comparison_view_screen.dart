@@ -39,18 +39,27 @@ class _ComparisonViewScreenState extends State<ComparisonViewScreen> {
     ),
   ];
 
+  bool _scrolling1 = false;
+  bool _scrolling2 = false;
+
   @override
   void initState() {
     super.initState();
     _scrollController1.addListener(() {
+      if (_scrolling2) return;
+      _scrolling1 = true;
       if (_scrollController2.hasClients) {
         _scrollController2.jumpTo(_scrollController1.offset);
       }
+      _scrolling1 = false;
     });
     _scrollController2.addListener(() {
+      if (_scrolling1) return;
+      _scrolling2 = true;
       if (_scrollController1.hasClients) {
         _scrollController1.jumpTo(_scrollController2.offset);
       }
+      _scrolling2 = false;
     });
   }
 
@@ -74,6 +83,7 @@ class _ComparisonViewScreenState extends State<ComparisonViewScreen> {
     ToastOverlay.showSuccess(
         context, 'Optimization successfully saved to history!');
     Future.delayed(const Duration(seconds: 1), () {
+      if (!mounted) return;
       context.pushReplacement('/dashboard');
     });
   }
@@ -190,7 +200,7 @@ class _ComparisonViewScreenState extends State<ComparisonViewScreen> {
       padding: const EdgeInsets.all(AppSpacing.spacing3),
       decoration: BoxDecoration(
         color: !isOriginal && !bullet.isEdited
-            ? AppColors.emerald50.withOpacity(0.3)
+            ? AppColors.emerald50.withValues(alpha: 0.3)
             : AppColors.backgroundWhite,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         border: Border.all(color: AppColors.slate200),

@@ -70,7 +70,7 @@ class ProgressStepper extends StatelessWidget {
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: index < currentStep
+                       color: index < currentStep - 1
                           ? AppColors.primaryBlue
                           : AppColors.slate200,
                       borderRadius:

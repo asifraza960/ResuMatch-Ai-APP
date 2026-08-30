@@ -15,7 +15,7 @@ void main() {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const ResuMatchApp());
 
-    // Verify that the app initializes without crashing
+    await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
 
     // Basic smoke test - app should render

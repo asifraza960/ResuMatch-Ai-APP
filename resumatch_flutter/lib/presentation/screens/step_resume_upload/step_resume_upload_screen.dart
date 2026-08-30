@@ -1,16 +1,22 @@
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/constants/app_animations.dart';
 import '../../providers/wizard_provider.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../../widgets/common/custom_button.dart';
 import '../../widgets/common/custom_card.dart';
 import '../../widgets/common/progress_stepper.dart';
 import '../../widgets/common/badge_chip.dart';
+import '../../widgets/animations/success_checkmark.dart';
 
 class StepResumeUploadScreen extends StatefulWidget {
   const StepResumeUploadScreen({super.key});
@@ -22,7 +28,10 @@ class StepResumeUploadScreen extends StatefulWidget {
 class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
   final _textController = TextEditingController();
   String? _selectedFileName;
+  String? _extractedText;
   bool _showTextEditor = false;
+  bool _isHovering = false;
+  bool _showSuccess = false;
 
   @override
   void dispose() {
@@ -35,21 +44,60 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'docx', 'doc'],
+        withData: true,
       );
 
-      if (result != null) {
+      if (result != null && result.files.single.bytes != null) {
+        final platformFile = result.files.single;
         setState(() {
-          _selectedFileName = result.files.single.name;
+          _selectedFileName = platformFile.name;
+          _extractedText = _extractTextFromBytes(platformFile.bytes!);
+          _showSuccess = true;
+        });
+
+        // Reset success animation after delay
+        Future.delayed(const Duration(milliseconds: 2000), () {
+          if (mounted) {
+            setState(() => _showSuccess = false);
+          }
         });
       }
     } catch (e) {
-      // Handle error
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error picking file: $e')),
         );
       }
     }
+  }
+
+  String _extractTextFromBytes(Uint8List bytes) {
+     final extension = _selectedFileName?.split('.').last.toLowerCase();
+    
+    if (extension == 'docx') {
+      try {
+        final decompressed = ZipDecoder().decodeBytes(bytes);
+        final wordXml = decompressed.files
+            .firstWhere(
+              (f) => f.name == 'word/document.xml',
+              orElse: () => throw Exception('document.xml not found'),
+            )
+            .content as String;
+        return _stripXmlTags(wordXml);
+      } catch (e) {
+        return _extractTextFromBytesSimple(bytes);
+      }
+    }
+    
+    return _extractTextFromBytesSimple(bytes);
+  }
+
+  String _extractTextFromBytesSimple(Uint8List bytes) {
+    return String.fromCharCodes(bytes);
+  }
+
+  String _stripXmlTags(String xml) {
+    return xml.replaceAll(RegExp(r'<[^>]+>'), '');
   }
 
   void _removeFile() {
@@ -66,12 +114,19 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
     if (!_canContinue) return;
 
     final provider = context.read<WizardProvider>();
-    provider.updateResume(
-      _selectedFileName ?? _textController.text,
-    );
+
+     // Update resume based on input method
+    if (_selectedFileName != null) {
+      provider.updateResume(
+        _extractedText ?? 'File uploaded: $_selectedFileName',
+        fileName: _selectedFileName,
+      );
+    } else if (_showTextEditor && _textController.text.trim().isNotEmpty) {
+      provider.updateResume(_textController.text.trim());
+    }
 
     // Navigate to Processing screen
-    context.push('/processing');
+    context.go('/processing');
   }
 
   @override
@@ -153,7 +208,7 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
                 TextField(
                   controller: _textController,
                   maxLines: 12,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     hintText:
                         'Paste your resume text here...\n\nName\nEmail | Phone\nSummary...',
                     hintStyle: TextStyle(color: AppColors.slate400),
@@ -190,7 +245,7 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
 
               // AI Pro Tip
               CustomCard(
-                color: AppColors.blue50.withOpacity(0.3),
+                color: AppColors.blue50.withValues(alpha: 0.3),
                 child: Row(
                   children: [
                     Container(
@@ -243,55 +298,88 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
   }
 
   Widget _buildFileDropZone() {
-    return GestureDetector(
-      onTap: _pickFile,
-      child: Container(
-        height: 220,
-        decoration: BoxDecoration(
-          color: AppColors.slate50,
-          borderRadius: BorderRadius.circular(AppSpacing.radius2xl),
-          border: Border.all(
-            color: AppColors.slate300,
-            width: 2,
-            style: BorderStyle.solid,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovering = true),
+      onExit: (_) => setState(() => _isHovering = false),
+      child: GestureDetector(
+        onTap: _pickFile,
+        child: AnimatedContainer(
+          duration: AppAnimations.shortDuration,
+          curve: AppAnimations.defaultCurve,
+          height: 220,
+           transform: Matrix4.diagonal3Values(
+             _isHovering ? 1.02 : 1.0,
+             _isHovering ? 1.02 : 1.0,
+             _isHovering ? 1.02 : 1.0,
+           ),
+          decoration: BoxDecoration(
+            color: AppColors.slate50,
+            borderRadius: BorderRadius.circular(AppSpacing.radius2xl),
+            border: Border.all(
+              color: _isHovering ? AppColors.primaryBlue : AppColors.slate300,
+              width: _isHovering ? 3 : 2,
+              style: BorderStyle.solid,
+            ),
+            boxShadow: _isHovering
+                ? [
+                    BoxShadow(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.2),
+                      blurRadius: 20,
+                      spreadRadius: 2,
+                    ),
+                  ]
+                : [],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: AppAnimations.shortDuration,
+                padding: EdgeInsets.all(
+                    _isHovering ? AppSpacing.spacing5 : AppSpacing.spacing4),
+                decoration: BoxDecoration(
+                  color: _isHovering
+                      ? AppColors.primaryBlue.withValues(alpha: 0.1)
+                      : AppColors.blue50,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.cloud_upload,
+                  size: _isHovering ? 52 : 48,
+                  color: AppColors.primaryBlue,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.spacing4),
+              Text(
+                'Drop your resume here',
+                style: AppTextStyles.bodyLarge.copyWith(
+                  fontWeight: AppTextStyles.bold,
+                  color:
+                      _isHovering ? AppColors.primaryBlue : AppColors.slate900,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.spacing2),
+              Text(
+                'or click to browse files',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.slate500,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.spacing4),
+              Text(
+                'Supports PDF, DOCX (Max 5MB)',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.slate400,
+                ),
+              ),
+            ],
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.spacing4),
-              decoration: BoxDecoration(
-                color: AppColors.blue50,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.cloud_upload,
-                size: 48,
-                color: AppColors.primaryBlue,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.spacing4),
-            Text(
-              'Drop your resume here',
-              style: AppTextStyles.bodyLarge
-                  .copyWith(fontWeight: AppTextStyles.bold),
-            ),
-            const SizedBox(height: AppSpacing.spacing2),
-            Text(
-              'or click to browse files',
-              style:
-                  AppTextStyles.bodyMedium.copyWith(color: AppColors.slate500),
-            ),
-            const SizedBox(height: AppSpacing.spacing4),
-            Text(
-              'Supports PDF, DOCX (Max 5MB)',
-              style: AppTextStyles.caption.copyWith(color: AppColors.slate400),
-            ),
-          ],
-        ),
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: AppAnimations.mediumDuration)
+        .slideY(begin: 0.2, end: 0);
   }
 
   Widget _buildFilePreviewCard() {
@@ -299,17 +387,34 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
       color: AppColors.emerald50,
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.spacing3),
-            decoration: BoxDecoration(
-              color: AppColors.emerald100,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            ),
-            child: const Icon(
-              Icons.description,
-              color: AppColors.emerald700,
-              size: 32,
-            ),
+          Stack(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.spacing3),
+                decoration: BoxDecoration(
+                  color: AppColors.emerald100,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                ),
+                child: const Icon(
+                  Icons.description,
+                  color: AppColors.emerald700,
+                  size: 32,
+                ),
+              ),
+              if (_showSuccess)
+                Positioned(
+                  right: -4,
+                  top: -4,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const SuccessCheckmark(size: 20),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(width: AppSpacing.spacing4),
           Expanded(
@@ -346,6 +451,10 @@ class _StepResumeUploadScreenState extends State<StepResumeUploadScreen> {
           ),
         ],
       ),
-    );
+    ).animate().fadeIn(duration: AppAnimations.mediumDuration).scale(
+          begin: const Offset(0.9, 0.9),
+          end: const Offset(1.0, 1.0),
+          curve: AppAnimations.bounceCurve,
+        );
   }
 }

@@ -140,7 +140,7 @@ Analyze now and return the JSON response:`;
       const response = result.response;
       const text = response.text();
 
-      // Extract JSON from response (handle markdown code blocks)
+       // Extract JSON from response (handle markdown code blocks)
       let jsonText = text.trim();
       
       // Remove markdown code blocks if present
@@ -150,7 +150,13 @@ Analyze now and return the JSON response:`;
         jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '');
       }
 
-      const analysisResult = JSON.parse(jsonText);
+      let analysisResult;
+      try {
+        analysisResult = JSON.parse(jsonText);
+      } catch (parseError) {
+        console.error('Failed to parse Gemini JSON response:', parseError);
+        throw new Error('Invalid JSON response from AI service');
+      }
 
       // Validate required fields
       this.validateAnalysisResult(analysisResult);

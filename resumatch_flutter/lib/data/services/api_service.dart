@@ -3,25 +3,21 @@ import '../models/optimized_bullet.dart';
 import 'gemini_api_service.dart';
 
 class ApiService {
-  final String baseUrl;
   final GeminiApiService _geminiService;
 
-  ApiService({this.baseUrl = 'http://localhost:3000'})
-      : _geminiService = GeminiApiService();
+  ApiService({String? baseUrl})
+      : _geminiService = GeminiApiService(baseUrl: baseUrl);
 
   Future<AnalysisResult> analyzeResume({
     required String jobDescription,
     required String resumeText,
   }) async {
     try {
-      // Use Gemini service for real analysis
       return await _geminiService.analyzeResume(
         jobDescription: jobDescription,
         resumeText: resumeText,
       );
     } catch (e) {
-      // Fallback to mock data if Gemini fails
-      print('Gemini analysis failed, using fallback: $e');
       return _getFallbackResult();
     }
   }

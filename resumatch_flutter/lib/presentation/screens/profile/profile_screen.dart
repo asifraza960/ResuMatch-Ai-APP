@@ -13,8 +13,6 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveHelper.isMobile(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    print('Profile: isMobile=$isMobile, screenWidth=$screenWidth'); // Debug log
 
     return Scaffold(
       appBar: const CustomAppBar(
@@ -32,27 +30,18 @@ class ProfileScreen extends StatelessWidget {
                   type: BottomNavigationBarType.fixed,
                   selectedItemColor: AppColors.primaryBlue,
                   unselectedItemColor: AppColors.slate400,
-                  onTap: (index) {
-                    print('========================================');
-                    print('Bottom nav tapped on Profile: index=$index');
-                    print('Screen width: ${MediaQuery.of(context).size.width}');
-                    print('========================================');
-                    switch (index) {
-                      case 0:
-                        print('Case 0: Navigating to Dashboard');
-                        context.go('/dashboard');
-                        print('After context.go("/dashboard")');
-                        break;
-                      case 1:
-                        print('Case 1: Navigating to History');
-                        context.go('/history');
-                        print('After context.go("/history")');
-                        break;
-                      case 2:
-                        print('Case 2: Already on Profile');
-                        // Already on Profile
-                        break;
-                    }
+                 onTap: (index) {
+                   switch (index) {
+                     case 0:
+                       context.go('/dashboard');
+                       break;
+                     case 1:
+                       context.go('/history');
+                       break;
+                     case 2:
+                       // Already on Profile
+                       break;
+                   }
                   },
                   items: const [
                     BottomNavigationBarItem(

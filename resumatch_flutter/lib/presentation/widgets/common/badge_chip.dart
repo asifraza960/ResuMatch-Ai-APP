@@ -46,7 +46,7 @@ class BadgeChip extends StatelessWidget {
         color: color ?? AppColors.slate100,
         borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         border: Border.all(
-          color: (color ?? AppColors.slate100).withOpacity(0.3),
+          color: (color ?? AppColors.slate100).withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -62,6 +62,8 @@ class BadgeChip extends StatelessWidget {
               fontWeight: AppTextStyles.bold,
               color: textColor ?? AppColors.slate700,
             ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
           ),
         ],
       ),

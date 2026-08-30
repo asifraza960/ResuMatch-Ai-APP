@@ -49,23 +49,28 @@ class AnalysisResult {
   int get score => matchScore;
 
   factory AnalysisResult.fromJson(Map<String, dynamic> json) {
+    final matchScore = json['matchScore'] as int? ?? 0;
     return AnalysisResult(
-      atsScore: json['atsScore'] as int? ?? json['matchScore'] as int,
-      matchScore: json['matchScore'] as int,
+      atsScore: json['atsScore'] as int? ?? matchScore,
+      matchScore: matchScore,
       resumeQualityScore:
-          json['resumeQualityScore'] as int? ?? json['matchScore'] as int,
-      feedback: json['feedback'] as String,
-      proTip: json['proTip'] as String,
+          json['resumeQualityScore'] as int? ?? matchScore,
+      feedback: json['feedback'] as String? ?? '',
+      proTip: json['proTip'] as String? ?? '',
       keySkillsAdded:
-          (json['keySkillsAdded'] as List?)?.map((e) => e as String).toList() ??
-              [],
+          (json['keySkillsAdded'] as List?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
       missingKeywords: (json['missingKeywords'] as List?)
               ?.map((e) => e as String)
               .toList() ??
           [],
       missingSkills:
-          (json['missingSkills'] as List?)?.map((e) => e as String).toList() ??
-              [],
+          (json['missingSkills'] as List?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
       weakSections: (json['weakSections'] as List?)
               ?.map((e) => WeakSection.fromJson(e as Map<String, dynamic>))
               .toList() ??
@@ -75,14 +80,17 @@ class AnalysisResult {
                   (e) => GrammarImprovement.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      optimizedBulletPoints: (json['optimizedBulletPoints'] as List)
-          .map((e) => OptimizedBullet.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      professionalSummaryImprovement: json['professionalSummaryImprovement'] !=
-              null
-          ? ProfessionalSummaryImprovement.fromJson(
-              json['professionalSummaryImprovement'] as Map<String, dynamic>)
-          : null,
+      optimizedBulletPoints:
+          (json['optimizedBulletPoints'] as List?)
+              ?.map((e) => OptimizedBullet.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      professionalSummaryImprovement:
+          json['professionalSummaryImprovement'] != null
+              ? ProfessionalSummaryImprovement.fromJson(
+                  json['professionalSummaryImprovement']
+                      as Map<String, dynamic>)
+              : null,
       skillsRecommendations: json['skillsRecommendations'] != null
           ? SkillsRecommendations.fromJson(
               json['skillsRecommendations'] as Map<String, dynamic>)

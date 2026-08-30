@@ -15,13 +15,11 @@ class AppTheme {
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryBlue,
         secondary: AppColors.emerald600,
-        surface: AppColors.backgroundWhite,
-        background: AppColors.backgroundPrimary,
+        surface: AppColors.backgroundPrimary,
         error: AppColors.error,
         onPrimary: AppColors.backgroundWhite,
         onSecondary: AppColors.backgroundWhite,
         onSurface: AppColors.slate900,
-        onBackground: AppColors.slate900,
         onError: AppColors.backgroundWhite,
       ),
 
@@ -62,7 +60,7 @@ class AppTheme {
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: AppColors.backgroundWhite,
           elevation: 0,
-          shadowColor: AppColors.primaryBlue.withOpacity(0.2),
+          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.2),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.spacing6,
             vertical: AppSpacing.spacing4,
@@ -171,6 +169,73 @@ class AppTheme {
           TargetPlatform.android: CupertinoPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.primaryBlueLight,
+        secondary: AppColors.emerald500,
+        surface: AppColors.slate900,
+        error: AppColors.red600,
+        onPrimary: AppColors.backgroundWhite,
+        onSecondary: AppColors.backgroundWhite,
+        onSurface: AppColors.slate100,
+        onError: AppColors.backgroundWhite,
+      ),
+      scaffoldBackgroundColor: AppColors.slate900,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.slate900,
+        foregroundColor: AppColors.slate100,
+        elevation: 0,
+        centerTitle: false,
+        titleTextStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: AppTextStyles.bold,
+          color: AppColors.slate100,
+          letterSpacing: -0.3,
+        ),
+      ),
+      textTheme: const TextTheme(
+        displayLarge: AppTextStyles.heading1,
+        displayMedium: AppTextStyles.heading2,
+        displaySmall: AppTextStyles.heading3,
+        headlineMedium: AppTextStyles.heading4,
+        bodyLarge: AppTextStyles.bodyLarge,
+        bodyMedium: AppTextStyles.bodyMedium,
+        bodySmall: AppTextStyles.bodySmall,
+        labelLarge: AppTextStyles.buttonLarge,
+        labelMedium: AppTextStyles.buttonMedium,
+        labelSmall: AppTextStyles.label,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primaryBlueLight,
+          foregroundColor: AppColors.backgroundWhite,
+          elevation: 0,
+          shadowColor: AppColors.primaryBlueLight.withValues(alpha: 0.2),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.spacing6,
+            vertical: AppSpacing.spacing4,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          ),
+          textStyle: AppTextStyles.buttonMedium,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.slate800,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radius2xl),
+          side: const BorderSide(color: AppColors.slate700),
+        ),
+        margin: EdgeInsets.zero,
       ),
     );
   }

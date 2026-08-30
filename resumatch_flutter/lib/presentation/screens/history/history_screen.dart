@@ -13,9 +13,6 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    print('History: screenWidth=$screenWidth'); // Debug log
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('History'),
@@ -155,27 +152,18 @@ class HistoryScreen extends StatelessWidget {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: AppColors.primaryBlue,
         unselectedItemColor: AppColors.slate400,
-        onTap: (index) {
-          print('========================================');
-          print('Bottom nav tapped on History: index=$index');
-          print('Screen width: ${MediaQuery.of(context).size.width}');
-          print('========================================');
-          switch (index) {
-            case 0:
-              print('Case 0: Navigating to Dashboard');
-              context.go('/dashboard');
-              print('After context.go("/dashboard")');
-              break;
-            case 1:
-              print('Case 1: Already on History');
-              // Already on History
-              break;
-            case 2:
-              print('Case 2: Navigating to Profile');
-              context.go('/profile');
-              print('After context.go("/profile")');
-              break;
-          }
+         onTap: (index) {
+           switch (index) {
+             case 0:
+               context.go('/dashboard');
+               break;
+             case 1:
+               // Already on History
+               break;
+             case 2:
+               context.go('/profile');
+               break;
+           }
         },
         items: const [
           BottomNavigationBarItem(
